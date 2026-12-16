@@ -1,0 +1,25 @@
+name: Web QA
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [qa/comprehensive-300-test-validation]
+
+jobs:
+  web-build-and-selenium:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install selenium pytest requests
+      - name: Verify Selenium & Page Objects syntax
+        run: python -m py_compile qa/selenium/pages/*.py qa/selenium/run_web_suite.py qa/integration/run_integration_suite.py
